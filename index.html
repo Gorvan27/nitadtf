@@ -540,7 +540,7 @@ if (typeof module !== 'undefined') module.exports = NitaCore;
 </script>
 <script>
 'use strict';
-const VERSION = '1.5 · 2026-11-26';
+const VERSION = '1.6 · 2026-12-02';
 const ICC_B64 = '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';
 
 const T = {
@@ -576,7 +576,7 @@ const T = {
     grpWhite: 'Белый канал (вместо Photoshop)', contract: 'Сжать (пикс.)', chName: 'Имя канала',
     whiteHint: 'Как в Photoshop: Select → Modify → Contract 2 px → New Spot Channel W1, Solidity 0 %',
     grpCrop: 'Обрезка пустого', margin: 'Запас (мм)', alsoWidth: 'Обрезать и по ширине', autoTrimAll: 'Обрезать пустое при «Обработать все»',
-    trim: '✂ Обрезать пустое', reset: 'Сбросить', cropHint: 'Оранжевую рамку можно тянуть мышью. Внутрь изображения (зелёная) она не заходит — срезать рисунок нельзя',
+    trim: '✂ Обрезать пустое', reset: 'Сбросить', cropHint: 'Рамку можно тянуть за края и двигать целиком (за середину). Без «свободной обрезки» она не срезает рисунок',
     grpSize: 'Размеры', canvas: 'Холст', bounds: 'Изображение', after: 'После обрезки', dpi: 'Разрешение',
     save: '💾 Конвертировать и сохранить', saved: 'сохранён', stopped: 'стоп', skipped: 'пропущен', waiting: 'ждёт', working: 'в работе', newf: 'новый',
     exists: 'Файл {f} уже есть.\nЗаменить?', replace: 'Заменить', skip: 'Пропустить', replaceAll: 'Заменить все', skipAll: 'Пропустить все',
@@ -719,14 +719,17 @@ function clearView() {
   $('empty').style.display = 'flex'; $('btnSave').disabled = $('btnTrim').disabled = $('btnReset').disabled = true;
   $('viewTitle').textContent = tr('preview'); draw(); renderSizes();
 }
+let loadSeq = 0;
 async function select(i) {
   rememberCrop();
+  const my = ++loadSeq;
   S.cur = i; renderFiles();
   const f = S.files[i];
   clearView(); S.cur = i; renderFiles();
   try {
     busy('busyDecode'); await tick();
     const img = await NitaCore.decodePNG(await readBytes(f));
+    if (my !== loadSeq) return;   // another file was opened meanwhile
     S.img = img;
     f.w = img.width; f.h = img.height;
     log(tr('loaded', { f: f.name, w: img.width, h: img.height, dpi: img.dpi || 72 }));
@@ -737,6 +740,7 @@ async function select(i) {
       ? NitaCore.autoCrop(S.bounds, img.width, img.height, marginPx(), $('alsoWidth').checked)
       : { x: 0, y: 0, w: img.width, h: img.height });
     busy('busyWhite'); await tick();
+    if (my !== loadSeq) return;
     buildWhite();
     buildPreview();
     $('empty').style.display = 'none';
@@ -744,8 +748,8 @@ async function select(i) {
     $('btnSave').disabled = $('btnTrim').disabled = $('btnReset').disabled = false;
     if (f.status === 'stop') { f.status = 'new'; f.msg = ''; renderFiles(); }
   } catch (e) {
-    stopFile(f, e);
-  } finally { busy(null); draw(); renderSizes(); }
+    if (my === loadSeq) stopFile(f, e);
+  } finally { if (my === loadSeq) { busy(null); draw(); renderSizes(); } }
 }
 function stopFile(f, e) {
   const code = e && e.code; const msg = code ? tr(code, { n: e.extra && e.extra.lost }) : String(e && e.message || e);
@@ -849,17 +853,35 @@ view.addEventListener('pointermove', e => {
     if (drag === 'bottom') { const y = Math.min(H, Math.max(free ? c.y + MIN : b.y + b.h, iy)); c.h = y - c.y; }
     if (drag === 'left') { const x = Math.max(0, Math.min(free ? c.x + c.w - MIN : b.x, ix)); c.w += c.x - x; c.x = x; }
     if (drag === 'right') { const x = Math.min(W, Math.max(free ? c.x + MIN : b.x + b.w, ix)); c.w = x - c.x; }
+    if (drag === 'move') {
+      // frame keeps its size; locked mode: it must still contain the whole image, free mode: stay on the canvas
+      let x = moveFrom.cx + (ix - moveFrom.ix), y = moveFrom.cy + (iy - moveFrom.iy);
+      const loX = free ? 0 : Math.max(0, b.x + b.w - c.w), hiX = free ? W - c.w : Math.min(W - c.w, b.x);
+      const loY = free ? 0 : Math.max(0, b.y + b.h - c.h), hiY = free ? H - c.h : Math.min(H - c.h, b.y);
+      c.x = Math.max(loX, Math.min(hiX, x)); c.y = Math.max(loY, Math.min(hiY, y));
+    }
     S.crop = c; draw(); renderSizes(); return;
   }
-  const ed = edgeAt(mx, my);
-  view.style.cursor = ed === 'top' || ed === 'bottom' ? 'ns-resize' : ed ? 'ew-resize' : 'default';
+  const ed = edgeAt(mx, my) || (insideCrop(mx, my) ? 'move' : null);
+  view.style.cursor = ed === 'move' ? 'move' : ed === 'top' || ed === 'bottom' ? 'ns-resize' : ed ? 'ew-resize' : 'default';
 });
 view.addEventListener('pointerdown', e => {
   const r = view.getBoundingClientRect();
   const tol = e.pointerType === 'touch' ? 22 : 8;
-  drag = edgeAt(e.clientX - r.left, e.clientY - r.top, tol);
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  drag = edgeAt(mx, my, tol);
+  if (!drag && insideCrop(mx, my)) {
+    drag = 'move';
+    moveFrom = { ix: Math.round((mx - geo.ox) / geo.k), iy: Math.round((my - geo.oy) / geo.k), cx: S.crop.x, cy: S.crop.y };
+  }
   if (drag) view.setPointerCapture(e.pointerId);
 });
+let moveFrom = null;
+function insideCrop(mx, my) {
+  if (!geo || !S.crop) return false;
+  const { ox, oy, k } = geo, c = S.crop;
+  return mx > ox + c.x * k && mx < ox + (c.x + c.w) * k && my > oy + c.y * k && my < oy + (c.y + c.h) * k;
+}
 function rememberCrop() {
   if (S.cur === null || !S.files[S.cur] || !S.crop || !S.img) return;
   const c = S.crop, full = c.x === 0 && c.y === 0 && c.w === S.img.width && c.h === S.img.height;
