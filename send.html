@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NITA Печать</title>
+<link rel="manifest" href="manifest-send.webmanifest">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NITA Печать">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --bg:#f3f4f6; --card:#fff; --ink:#111827; --muted:#6b7280; --pri:#2563eb; --ok:#16a34a; --bad:#dc2626; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#111827; color:#fff; padding:14px 16px calc(14px) ; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:2; }
+  header img { width:34px; height:34px; border-radius:50%; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  header select { font-size:14px; }
+  main { padding:12px; max-width:640px; margin:0 auto; }
+  .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; }
+  input[type=text], input[type=password], input[type=number] { font-size:16px; padding:8px 10px; border:1px solid #d1d5db; border-radius:9px; width:100%; }
+  .row input[type=number] { width:110px; }
+  button { font-size:16px; padding:10px 14px; border-radius:10px; border:1px solid #d1d5db; background:#fff; }
+  button.pri { background:var(--pri); color:#fff; border-color:var(--pri); width:100%; padding:14px; font-weight:600; }
+  button:disabled { opacity:.5; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:4px 3px; }
+  td input { width:100%; }
+  #prev { width:100%; max-height:260px; object-fit:contain; background:repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/16px 16px; border-radius:10px; display:none; margin-top:8px; }
+  .hint { color:var(--muted); font-size:13px; }
+  .ord { border-top:1px solid #e5e7eb; padding:10px 0; }
+  .ord:first-child { border-top:0; }
+  .chip { font-size:12px; padding:2px 8px; border-radius:99px; color:#fff; }
+  .new,.taken { background:#f59e0b; } .done { background:var(--ok); } .error { background:var(--bad); }
+  .ord img { width:100%; border-radius:8px; margin-top:6px; background:#3cb46e; }
+  #msg { margin-top:8px; font-weight:600; }
+  label.ck { display:flex; gap:8px; align-items:center; margin:8px 0; }
+</style>
+</head>
+<body>
+<header><img src="icon-180.png" alt=""><h1>NITA Печать</h1>
+  <select id="lang"><option value="ru">RU</option><option value="th">TH</option><option value="en">EN</option></select></header>
+<main>
+  <div class="card" id="cKey">
+    <h2 data-t="keyT"></h2>
+    <input type="password" id="key" autocomplete="off" data-ph="keyPh">
+    <div class="hint" data-t="keyHint"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-t="newT"></h2>
+    <input type="text" id="name" data-ph="namePh">
+    <div class="row" style="margin-top:10px"><button id="pick" data-t="pick"></button><span class="hint" id="pickInfo"></span></div>
+    <input type="file" id="file" accept="image/png" hidden>
+    <img id="prev" alt="">
+    <div class="row"><span data-t="by"></span><select id="by"><option value="w" data-t="byW"></option><option value="h" data-t="byH"></option></select></div>
+    <table id="tbl"><thead><tr><th data-t="sz"></th><th data-t="mm"></th><th data-t="qty"></th><th></th></tr></thead><tbody></tbody></table>
+    <div class="row"><button id="add">＋</button><b id="total"></b></div>
+    <label class="ck"><input type="checkbox" id="labels" checked> <span data-t="labels"></span></label>
+    <label class="ck"><input type="checkbox" id="batch"> <span data-t="batch"></span></label>
+    <div class="row"><span data-t="every"></span><input type="number" id="every" min="1" max="50" value="2"></div>
+    <div class="row"><span data-t="bgap"></span><input type="number" id="bgap" min="1" max="50" step="0.5" value="10"></div>
+    <div class="row"><span data-t="gap"></span><input type="number" id="gap" min="0" max="50" step="0.5" value="4"></div>
+    <div class="row"><span data-t="top"></span><input type="number" id="top" min="0" max="100" step="1" value="20"></div>
+    <button class="pri" id="send" data-t="send"></button>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2 data-t="listT" style="margin:0"></h2><button id="refresh">⟳</button></div>
+    <div id="list" class="hint"></div>
+  </div>
+</main>
+<script>
+const RELAY = 'https://nita-print-relay-production.up.railway.app';
+const DEF = [['S',167,0],['M',197,0],['L',216,0],['XL',235,0],['2XL',248,0],['3XL',268,0]];
+const T = {
+ ru: { keyT:'Ключ доступа', keyPh:'ключ от Ивана', keyHint:'Вводится один раз, телефон его запомнит.', newT:'Новый заказ', namePh:'Название заказа (например: монахи 70)', pick:'Выбрать дизайн PNG', by:'Размер считать по', byW:'ширине рисунка', byH:'высоте рисунка', sz:'Размер', mm:'мм', qty:'Кол-во', labels:'Подписать размер и количество', batch:'Партии для ручной печати (разрыв)', every:'Разрыв через N рядов', bgap:'Промежуток (см)', gap:'Зазор между дизайнами (мм)', top:'Поле сверху (мм)', send:'Отправить на компьютер', listT:'Заказы', total:'Всего: {n} шт', noFile:'Выберите дизайн PNG', noQty:'Укажите количество', noKey:'Введите ключ', noAlpha:'У картинки нет прозрачного фона — белый ляжет на весь прямоугольник. Удалите фон и попробуйте снова.', sending:'Отправляю…', sent:'Отправлено ✓ Компьютер соберёт листы.', err:'Ошибка: {e}', st_new:'ждёт компьютер', st_taken:'собирается', st_done:'готово', st_error:'ошибка', empty:'Пока нет заказов', badKey:'Неверный ключ' },
+ th: { keyT:'รหัสเข้าใช้', keyPh:'รหัสจากอีวาน', keyHint:'ใส่ครั้งเดียว มือถือจะจำไว้', newT:'ออเดอร์ใหม่', namePh:'ชื่อออเดอร์', pick:'เลือกดีไซน์ PNG', by:'วัดไซส์จาก', byW:'ความกว้างภาพ', byH:'ความสูงภาพ', sz:'ไซส์', mm:'มม.', qty:'จำนวน', labels:'พิมพ์ไซส์และจำนวน', batch:'แบ่งชุดพิมพ์มือ (เว้นตัด)', every:'เว้นทุก N แถว', bgap:'ระยะเว้น (ซม.)', gap:'ระยะห่างดีไซน์ (มม.)', top:'ขอบบน (มม.)', send:'ส่งไปคอมพิวเตอร์', listT:'ออเดอร์', total:'รวม {n} ชิ้น', noFile:'เลือกดีไซน์ PNG', noQty:'ใส่จำนวน', noKey:'ใส่รหัส', noAlpha:'ภาพไม่มีพื้นโปร่งใส สีขาวจะพิมพ์ทั้งสี่เหลี่ยม ลบพื้นหลังก่อน', sending:'กำลังส่ง…', sent:'ส่งแล้ว ✓ คอมพิวเตอร์จะจัดวางให้', err:'ผิดพลาด: {e}', st_new:'รอคอมพิวเตอร์', st_taken:'กำลังจัดวาง', st_done:'เสร็จ', st_error:'ผิดพลาด', empty:'ยังไม่มีออเดอร์', badKey:'รหัสไม่ถูกต้อง' },
+ en: { keyT:'Access key', keyPh:'key from Ivan', keyHint:'Entered once, the phone remembers it.', newT:'New order', namePh:'Order name', pick:'Choose PNG design', by:'Size is the', byW:'artwork width', byH:'artwork height', sz:'Size', mm:'mm', qty:'Qty', labels:'Print size and count', batch:'Batches for manual printing (gap)', every:'Gap after N rows', bgap:'Gap (cm)', gap:'Gap between designs (mm)', top:'Top space (mm)', send:'Send to the computer', listT:'Orders', total:'Total: {n} pcs', noFile:'Choose a PNG design', noQty:'Enter a quantity', noKey:'Enter the key', noAlpha:'The picture has no transparent background — white would print as a full rectangle. Remove the background and try again.', sending:'Sending…', sent:'Sent ✓ The computer will build the sheets.', err:'Error: {e}', st_new:'waiting for computer', st_taken:'building', st_done:'done', st_error:'error', empty:'No orders yet', badKey:'Wrong key' }
+};
+const $ = id => document.getElementById(id);
+const st = { get:(k,d)=>{ try{ const v=localStorage.getItem('ns.'+k); return v===null?d:JSON.parse(v);}catch{return d;} }, set:(k,v)=>{ try{localStorage.setItem('ns.'+k,JSON.stringify(v));}catch{} } };
+let lang = st.get('lang', (navigator.language||'ru').startsWith('th')?'th':(navigator.language||'').startsWith('en')?'en':'ru');
+const tr = (k,p={}) => (T[lang][k]||k).replace(/\{(\w+)\}/g,(_,x)=>p[x]);
+function applyLang(){ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t)); document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=tr(e.dataset.ph)); $('lang').value=lang; total(); }
+let PNG = null; // base64 of the cropped design
+function rows(){ return [...$('tbl').tBodies[0].rows].map(r=>{const i=r.querySelectorAll('input'); return [i[0].value.trim(), parseFloat(i[1].value)||0, parseInt(i[2].value,10)||0];}); }
+function total(){ $('total').textContent = tr('total',{n:rows().reduce((a,r)=>a+r[2],0)}); }
+function saveGrid(){ st.set('grid', rows().map(r=>[r[0],r[1],0])); }
+function addRow(s,mm,q){ const r=$('tbl').tBodies[0].insertRow(); r.innerHTML='<td><input type="text"></td><td><input type="number" min="10" max="580"></td><td><input type="number" min="0" max="999" inputmode="numeric"></td><td><button>✕</button></td>'; const i=r.querySelectorAll('input'); i[0].value=s; i[1].value=mm; i[2].value=q; i.forEach(x=>x.oninput=()=>{total();saveGrid();}); r.querySelector('button').onclick=()=>{r.remove();total();saveGrid();}; }
+st.get('grid', DEF).forEach(r=>addRow(r[0],r[1],0));
+['by','gap','every','bgap','top'].forEach(id=>{ $(id).value=st.get(id,$(id).value); $(id).onchange=()=>st.set(id,$(id).value); });
+['labels','batch'].forEach(id=>{ $(id).checked=st.get(id,$(id).checked); $(id).onchange=()=>st.set(id,$(id).checked); });
+$('key').value = st.get('key','');
+$('key').onchange = ()=>{ st.set('key',$('key').value.trim()); loadList(); };
+$('lang').onchange = ()=>{ lang=$('lang').value; st.set('lang',lang); applyLang(); loadList(); };
+$('add').onclick = ()=>{ addRow('',200,1); total(); };
+$('pick').onclick = ()=>$('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value=''; if(!f) return;
+  const bmp = await createImageBitmap(f);
+  const c = document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; const g=c.getContext('2d'); g.drawImage(bmp,0,0);
+  const d = g.getImageData(0,0,c.width,c.height).data; let x0=c.width,y0=c.height,x1=-1,y1=-1,opaque=true;
+  for(let y=0;y<c.height;y++) for(let x=0;x<c.width;x++){ const a=d[(y*c.width+x)*4+3]; if(a<255) opaque=false; if(a>0){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  if (opaque || x1<0) { PNG=null; $('prev').style.display='none'; $('pickInfo').textContent=''; alert(tr('noAlpha')); return; }
+  const w=x1-x0+1, h=y1-y0+1, k=Math.min(1, 3500/Math.max(w,h));
+  const o=document.createElement('canvas'); o.width=Math.round(w*k); o.height=Math.round(h*k);
+  const og=o.getContext('2d'); og.imageSmoothingQuality='high'; og.drawImage(c,x0,y0,w,h,0,0,o.width,o.height);
+  const url=o.toDataURL('image/png'); PNG=url.split(',')[1];
+  $('prev').src=url; $('prev').style.display='block'; $('pickInfo').textContent=`${o.width}×${o.height}`;
+  if(!$('name').value) $('name').value=f.name.replace(/\.png$/i,'');
+};
+async function api(path,opt={}){ const r=await fetch(RELAY+path,{...opt,headers:{'X-Key':$('key').value.trim(),'Content-Type':'application/json'}}); if(r.status===401) throw new Error(tr('badKey')); if(!r.ok) throw new Error('HTTP '+r.status); return r; }
+$('send').onclick = async () => {
+  const msg=$('msg'); msg.style.color='';
+  if(!$('key').value.trim()) { msg.textContent=tr('noKey'); return; }
+  if(!PNG) { msg.textContent=tr('noFile'); return; }
+  const rs=rows().filter(r=>r[0]&&r[1]>0&&r[2]>0); if(!rs.length){ msg.textContent=tr('noQty'); return; }
+  $('send').disabled=true; msg.textContent=tr('sending');
+  try {
+    const spec={ rows:rs, by:$('by').value, gap:+$('gap').value, labels:$('labels').checked, batch:$('batch').checked?(+$('every').value||2):0, bgapCm:+$('bgap').value, topMm:+$('top').value, maxH:2000 };
+    await api('/api/orders',{method:'POST',body:JSON.stringify({name:$('name').value.trim()||'order',spec,png:PNG})});
+    msg.style.color='var(--ok)'; msg.textContent=tr('sent');
+    [...$('tbl').tBodies[0].rows].forEach(r=>r.querySelectorAll('input')[2].value=0); total();
+    loadList();
+  } catch(e){ msg.style.color='var(--bad)'; msg.textContent=tr('err',{e:e.message}); }
+  finally { $('send').disabled=false; }
+};
+const previews = {};
+async function loadList(){
+  if(!$('key').value.trim()) return;
+  try {
+    const list=await (await api('/api/orders')).json(), box=$('list'); box.innerHTML='';
+    if(!list.length){ box.textContent=tr('empty'); return; }
+    for(const o of list.slice(0,15)){
+      const d=document.createElement('div'); d.className='ord';
+      const t=new Date(o.created).toLocaleString(undefined,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      d.innerHTML=`<div class="row" style="margin:0"><b></b><span class="chip ${o.status}">${tr('st_'+o.status)}</span></div><div class="hint"></div>`;
+      d.querySelector('b').textContent=o.name; d.querySelector('.hint').textContent=t+(o.msg?' · '+o.msg:'');
+      if(o.hasPreview){ const img=document.createElement('img'); d.appendChild(img);
+        if(!previews[o.id+o.updated]) previews[o.id+o.updated]=URL.createObjectURL(await (await api(`/api/orders/${o.id}/preview`)).blob());
+        img.src=previews[o.id+o.updated]; }
+      box.appendChild(d);
+    }
+  } catch(e){ $('list').textContent=tr('err',{e:e.message}); }
+}
+$('refresh').onclick=loadList;
+applyLang(); loadList(); setInterval(()=>{ if(!document.hidden) loadList(); },15000);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
